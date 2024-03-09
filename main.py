@@ -1,8 +1,6 @@
-from pprint import pprint
 from utils import get_carriers_from_json
 
 from modules.carrier import Carrier
-from modules.transaction import Transaction
 from modules.discount_calculator import DiscountCalculator
 from modules.user import User
 
