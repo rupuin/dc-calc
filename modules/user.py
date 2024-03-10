@@ -1,4 +1,3 @@
-# from typing import List
 from modules.transaction import Transaction
 
 

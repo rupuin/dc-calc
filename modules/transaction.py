@@ -16,8 +16,7 @@ class Transaction:
             self.price = self.price - amount
             self.discount = amount
 
-    def match_carrier_and_pricing(self, carriers: List[Carrier]) -> bool:
-        # date = self.transaction.date
+    def match_with_carrier(self, carriers: List[Carrier]) -> bool:
         tx_package_size = self.package_size
         tx_carrier = self.carrier
 
@@ -37,8 +36,8 @@ class Transaction:
 
         if not (is_tx_carrier_valid or is_tx_package_size_valid):
             self.message = "Ignored"
-            return False
 
+            return False
         return True
 
     def __repr__(self) -> str:

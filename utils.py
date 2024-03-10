@@ -42,7 +42,7 @@ def parse_transaction_data(file_path: str) -> Union[List[Dict], None]:
     return parsed_data
 
 
-def get_carriers_from_json(file_path: str, carrier_obj: Carrier) -> List[Carrier]:
+def parse_carriers_from_json(file_path: str, carrier_obj: Carrier) -> List[Carrier]:
 
     carriers = []
     with open(file_path, "r", encoding="utf-8") as f:

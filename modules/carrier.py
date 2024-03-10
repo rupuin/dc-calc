@@ -9,13 +9,6 @@ class Carrier:
         self.price_m = None
         self.price_l = None
 
-    # @property
-    # def pricing(self) -> Dict[str, float]:
-    #     self.price_s = self.pricing.get("S")
-    #     self.price_m = self.pricing.get("M")
-    #     self.price_l = self.pricing.get("L")
-    #     return self.pricing
-
     def __repr__(self) -> str:
         return f"Carrier(code={self.code}, pricing={self.pricing})"
 
