@@ -17,9 +17,12 @@ for transaction in user1.transactions:
     transaction.match_carrier_and_pricing(carriers)
     discount_amount = dc.calculate(transaction)
     # print(discount_amount)
-    # small_pck = dc.apply_small_shipment(1.50)
+    # small_pck = dc.apply_small_shipment(transaction.price)
     # print(small_pck)
     transaction.apply_discount(discount_amount)
+    # transaction.apply_discount(small_pck)
+
+    # print(transaction, "remaining", round(dc.remaining_discount, 2),
+    #       "acu", dc.accumulated_discount, "dc", dc.discount_amount, "max", dc.MAX_MONTHLY_DISCOUNT)
     print(transaction)
-    # print(transaction)
     # print("---------------------------------------------")

@@ -25,7 +25,7 @@ class User:
             data_filled_values = []
             for row_idx, row in enumerate(data_matrix):
                 if len(row) > max_columns:
-                    raise IndexError(f"Data matrix at row index {row_idx} contains more elements that can be parsed. "
+                    raise IndexError(f"Data matrix at row index {row_idx} contains more elements than can be parsed. "
                                      f"Found {len(row)}, expected <= {max_columns}")
 
                 if len(row) < max_columns:
