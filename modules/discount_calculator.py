@@ -49,19 +49,19 @@ class DiscountCalculator:
         # reset limits if month of the transaction changed
         if self.current_month != txn_month:
             self.reset_monthly_limits()
-            self.reset_lp_discount()
+            self.reset_third_large_free(self.lp_discount)
             self.set_current_month(txn_month)
 
         # rule 1: match lowest S price
         if self.is_small_shipment(txn_package_size):
-            self.discount_amount = self.apply_small_shipment(txn_price)
+            self.discount_amount = self.apply_lowest_small_shipment(txn_price)
 
         # rule 2: third LP shipment for free once a month
         if self.is_large_shipment(txn_package_size) and self.lp_discount.carrier == txn_carrier:
             self.lp_discount.counter += 1
 
             if self.is_third_large_free_applicable(self.lp_discount):
-                self.discount_amount = self.apply_third_large_free(txn_price)
+                self.discount_amount = self.apply_free_shipment(txn_price)
                 self.lp_discount.month_applied = txn_package_size
 
         self.accumulated_discount += self.discount_amount
@@ -72,7 +72,7 @@ class DiscountCalculator:
 
         return float(self.discount_amount)
 
-    def apply_small_shipment(self, txn_price: float) -> float:
+    def apply_lowest_small_shipment(self, txn_price: float) -> float:
         """
         Find the lowest price for a small package (S) shipment among all available carriers and apply the discount if
         the price for the current transaction is higher than the lowest available.
@@ -92,26 +92,14 @@ class DiscountCalculator:
         discount = txn_price - current_cheapest
         return discount
 
-    def apply_third_large_free(self, txn_price: float) -> float:
+    def apply_free_shipment(self, txn_price: float) -> float:
         """
-        Apply a 100% discont for the third large (L) shipment every month.
+        Apply free shipment.
 
         :param txn_price: price of the transaction.
-        :param txn_month: month of the transaction.
-        :return: discount equal to transaction price if not yet applied this month. Otherwise 0.
+        :return: discount equal to transaction price.
         """
-
         return txn_price
-        # is_applied = self.third_free_month_applied == txn_month
-        # if self.third_free_counter % 3 == 0 and not is_applied:
-        #     self.third_free_month_applied = txn_month
-        #     return txn_price
-        # return 0
-
-        # self.third_free_counter += 1
-        # if self.third_free_counter % 3 == 0:
-        #     return txn_price
-        # return 0
 
     def get_remaining_discount(self, accumulated_discount: float) -> float:
         remaining_discount = self.MAX_MONTHLY_DISCOUNT - accumulated_discount
@@ -119,8 +107,8 @@ class DiscountCalculator:
             return 0
         return remaining_discount
 
-    def is_third_large_free_applicable(self, discount_object: ThirdLargeFree) -> bool:
-        return discount_object.counter % 3 == 0 and self.current_month != discount_object.month_applied
+    def is_third_large_free_applicable(self, discount_obj: ThirdLargeFree) -> bool:
+        return discount_obj.counter % 3 == 0 and self.current_month != discount_obj.month_applied
 
     def is_large_shipment(self, package_size: str) -> bool:
         return package_size == "L"
@@ -128,9 +116,9 @@ class DiscountCalculator:
     def is_small_shipment(self, package_size: str) -> bool:
         return package_size == "S"
 
-    def reset_lp_discount(self) -> None:
-        self.lp_discount.counter = 0
-        self.lp_discount.month_applied = None
+    def reset_third_large_free(self, discount_obj: ThirdLargeFree) -> None:
+        discount_obj.counter = 0
+        discount_obj.month_applied = None
 
     def reset_monthly_limits(self) -> None:
         self.accumulated_discount = 0
