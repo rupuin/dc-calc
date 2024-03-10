@@ -1,9 +1,9 @@
-from typing import List
+from typing import List, Union
 from modules.carrier import Carrier
 
 
 class Transaction:
-    def __init__(self, date: str, package_size: str, carrier: str) -> None:
+    def __init__(self, date: str, package_size: str, carrier: Union[Carrier, str]) -> None:
         self.date = date
         self.package_size = package_size
         self.carrier = carrier
@@ -17,27 +17,45 @@ class Transaction:
             self.discount = amount
 
     def match_with_carrier(self, carriers: List[Carrier]) -> bool:
+        """
+        Match the transaction with available carriers and set appropriate attributes. If carriers are not matched,
+        transaction's message is set to "Ignored".
+
+        :param carriers: a list of Carrier objects representing available carriers.
+        :return: True if a matching carrier is found. False otherwise.
+        """
+
         tx_package_size = self.package_size
         tx_carrier = self.carrier
 
-        is_tx_package_size_valid = False
-        is_tx_carrier_valid = False
+        is_carrier_found = False
+        is_price_found = False
+        is_size_found = False
 
         for carrier in carriers:
             if not tx_carrier == carrier.code:
                 continue
+
             self.carrier = carrier
-            is_tx_carrier_valid = True
+            is_carrier_found = True
+
+            if tx_package_size not in carrier.pricing.keys():
+                continue
+
+            is_size_found = True
 
             price = carrier.pricing.get(tx_package_size)
-            if price:
-                self.price = price
-                is_tx_package_size_valid = True
 
-        if not (is_tx_carrier_valid or is_tx_package_size_valid):
+            if not price:
+                continue
+
+            self.price = price
+            is_price_found = True
+
+        if not all((is_carrier_found, is_price_found, is_size_found)):
             self.message = "Ignored"
-
             return False
+
         return True
 
     def __repr__(self) -> str:
@@ -53,5 +71,6 @@ class Transaction:
                     value = f"{value:.2f}"
                     if float(value) == 0 and attribute == "discount" and not self.message:
                         value = "-"
+
                 attributes.append(str(value))
         return " ".join(attributes)

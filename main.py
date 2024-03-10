@@ -14,7 +14,8 @@ def main() -> None:
     dc = DiscountCalculator(carriers=carriers)
 
     for transaction in user1.transactions:
-        transaction.match_carrier_and_pricing(carriers)
+        # print(type(transaction))
+        transaction.match_with_carrier(carriers)
         discount_amount = dc.calculate(transaction)
         transaction.apply_discount(discount_amount)
 

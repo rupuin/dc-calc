@@ -30,7 +30,8 @@ class User:
                 if len(row) < max_columns:
                     row += [None]
 
-                data_filled_values.append(tuple(row))
+                if row != "":
+                    data_filled_values.append(row)
 
             for date, size, carrier in data_filled_values:
                 transaction = Transaction(date=date, package_size=size, carrier=carrier)
