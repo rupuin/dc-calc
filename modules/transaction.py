@@ -12,7 +12,7 @@ class Transaction:
         self.message = None
 
     def apply_discount(self, amount: float) -> None:
-        if isinstance(amount, float):
+        if amount is not None and not self.message:
             self.price = self.price - amount
             self.discount = amount
 

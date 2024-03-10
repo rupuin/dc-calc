@@ -5,9 +5,13 @@ from modules.transaction import Transaction
 
 
 class DiscountCalculator:
+
+    MAX_MONTHLY_DISCOUNT = 10
+
     def __init__(self, carriers: Carrier) -> None:
         self.carriers = carriers
         self.discount_amount = 0
+        self.remaining_monthly_discount = self.MAX_MONTHLY_DISCOUNT
 
         self.third_free_counter = 0
         self.third_free_carrier = "LP"
@@ -37,17 +41,21 @@ class DiscountCalculator:
 
         # rule 1: match lowest S price
         if is_package_small:
-            self.discount_amount = self.__apply_small_shipment(txn_price)
+            self.discount_amount = self.apply_small_shipment(txn_price)
 
         # rule 2: third LP shipment for free once a month
         if is_package_large and txn_carrier == self.third_free_carrier:
             self.discount_amount = self.__apply_third_free_monthly(txn_price, txn_month)
 
         # TODO: rule 3: need to use the month for both rule 2 and 3
+        if 0 <= self.remaining_monthly_discount - self.discount_amount <= self.MAX_MONTHLY_DISCOUNT:
+            self.remaining_monthly_discount -= self.discount_amount
+
+            print(round(self.remaining_monthly_discount, 2))
 
         return float(self.discount_amount)
 
-    def __apply_small_shipment(self, txn_price: float) -> float:
+    def apply_small_shipment(self, txn_price: float) -> float:
         """
         Find the lowest price for a small package (S) shipment among all available carriers and apply the discount if
         the price for the current transaction is higher than the lowest available.
@@ -55,6 +63,9 @@ class DiscountCalculator:
         :param txn_price: price of the current transaction.
         :return: total amount of a discount.
         """
+
+        # if not (isinstance(txn_price, (float, int))):
+        #     return 0
 
         current_cheapest = float("inf")
         for carrier in self.carriers:
@@ -70,7 +81,7 @@ class DiscountCalculator:
 
         :param txn_price: price of the transaction.
         :param txn_month: month of the transaction.
-        :return: discount that matches the transaction price if not yet applied this month. Otherwise 0.
+        :return: discount equal to transaction price if not yet applied this month. Otherwise 0.
         """
 
         self.third_free_counter += 1
@@ -79,3 +90,7 @@ class DiscountCalculator:
             self.third_free_last_applied_month = txn_month
             return txn_price
         return 0
+
+    def __get_max_applicable_discount_monthly(self, txn_month: int) -> float:
+        is_applied_this_month = self.third_free_last_applied_month == txn_month
+        pass
