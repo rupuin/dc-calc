@@ -85,4 +85,5 @@ class Transaction:
                     value = "-"
 
             attributes.append(str(value))
+
         return " ".join(attributes)
