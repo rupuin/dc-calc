@@ -3,6 +3,18 @@ from source.modules.carrier import Carrier
 from source.modules.transaction import Transaction
 
 
+def test_init():
+    user = User()
+    assert isinstance(user, User)
+    assert isinstance(user.transactions, list)
+    assert len(user.transactions) == 0
+
+
+def test_str_representation():
+    user = User()
+    assert str(user) == "User(transactions=[])"
+
+
 def test_add_transaction():
 
     carrier1 = Carrier(code="LP", pricing={"S": 1.3, "M": 10, "L": None})

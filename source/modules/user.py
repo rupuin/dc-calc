@@ -9,4 +9,4 @@ class User:
         self.transactions.append(transaction)
 
     def __str__(self) -> str:
-        return f"User(transacations={self.transactions})"
+        return f"User(transactions={self.transactions})"
