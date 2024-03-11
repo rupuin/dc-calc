@@ -78,12 +78,13 @@ def parse_transactions_from_file(file_path: str) -> List[dict]:
             if len(row) > max_columns:
                 raise IndexError(f"Data matrix at row index {row_idx} contains more elements than can be parsed. "
                                  f"Found {len(row)}, expected <= {max_columns}")
+            if not row:
+                continue
 
             if len(row) < max_columns:
                 row += [None]
 
-            if row != "":
-                data_filled_values.append(row)
+            data_filled_values.append(row)
 
         for date, size, carrier in data_filled_values:
             transaction = {"date": date, "package_size": size, "carrier": carrier}
