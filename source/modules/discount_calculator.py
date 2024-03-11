@@ -28,12 +28,13 @@ class DiscountCalculator:
 
     def calculate(self, transaction: Transaction) -> Union[float, None]:
         """
-        Calculate applicable discount for a small or large transaction.
+        Calculates applicable discount for a transaction. If monthly or custom discount limits are exceeded, the
+        discount is not applied. When calculated discount is greater than remaining discount, partial discount is
+        applied.
 
         :param transaction: a Transaction object with matched carriers.
-        :return: the total amount of a discount if pricing is available. Otherwise None.
+        :return: the total amount of a discount if applicable. Otherwise 0.
         """
-
         if not isinstance(transaction.carrier, Carrier):
             return 0
 
@@ -84,7 +85,6 @@ class DiscountCalculator:
         :param txn_price: price of the current transaction.
         :return: total amount of a discount.
         """
-
         if not isinstance(txn_price, (float, int)):
             return 0
 
@@ -108,7 +108,6 @@ class DiscountCalculator:
         :param txn_price: price of the transaction.
         :return: discount equal to transaction price.
         """
-
         if not isinstance(txn_price, (float, int)):
             return 0
 
@@ -122,8 +121,10 @@ class DiscountCalculator:
         :return: remaining discount if the discount balance is not exceeded. Otherwise 0.
         """
         remaining_discount = self.MAX_MONTHLY_DISCOUNT - accumulated_discount
+
         if remaining_discount <= 0:
             return 0
+
         return remaining_discount
 
     def is_large_shipment(self, package_size: str) -> bool:

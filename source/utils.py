@@ -5,18 +5,16 @@ from source.modules.carrier import Carrier
 from source.modules.transaction import Transaction
 
 
-def parse_carriers_from_json(file_path: str, carrier_cls: Carrier) -> List[Carrier]:
+def parse_carriers_from_json(file_path: str) -> List[dict]:
     """
-    Parse carriers from a JSON file and create a Carrier object for each carrier. If carrier code or pricing is not
-    found, set corresponding Carrier object attribute to None.
+    Parse carriers from a JSON file. If code or pricing are not available, set it to None. Attempt to convert the price
+    to a float if it's a numeric string.
 
     :param file_path: path to JSON.
-    :param carrier_obj: Carrier object.
-
-    :return: a list containing Carrier objects.
+    :return: a list containing dictionaries with carrier data.
     """
-
     carriers = []
+
     with open(file_path, "r", encoding="utf-8") as f:
         carriers_json = json.load(f)
 
@@ -35,18 +33,39 @@ def parse_carriers_from_json(file_path: str, carrier_cls: Carrier) -> List[Carri
                     # attempt typecasting price to float
                     pricing[size] = float(price)
 
-            carriers.append(carrier_cls(code=code, pricing=pricing))
+            carrier = {"code": code, "pricing": pricing}
+            carriers.append(carrier)
+
     return carriers
 
 
-def parse_transactions_from_file(file_path: str, transaction_cls: Transaction) -> List[Transaction]:
+def create_carrier_objects(carrier_data: List[dict], carrier_cls: Carrier) -> List[Carrier]:
+    """
+    Create carrier objects using data parsed from JSON.
+
+    :param carrier_data: list of dictionaries with carrier data.
+    :param carrier_cls: Carrier class to create a Carrier object.
+    :return: a list of Carrier objects.
+    """
+    carrier_objects = []
+
+    for carrier in carrier_data:
+        code = carrier.get("code")
+        pricing = carrier.get("pricing")
+        carrier_object = carrier_cls(code=code, pricing=pricing)
+        carrier_objects.append(carrier_object)
+
+    return carrier_objects
+
+
+def parse_transactions_from_file(file_path: str) -> List[dict]:
     """
     Parse transaction data from a .txt file. Each transaction must contain max three elements (date, size, carrier)
-    separated by whitespace. If one of the element is missing, fill it with None.
+    separated by whitespace. If any element is missing, None will be appended.
 
     :param file_path: path to .txt file.
-    :return: a list of Transaction objects containing transaction elements if elements <= 3, e.g., [{'carrier': 'LP', \
-             'date': '2015-02-10', 'size': 'L'}]. None otherwise.
+    :return: a list of dictionaries containing transaction data, e.g., [{'date': '2015-02-05', 'package_size': 'S',
+             'carrier': 'LP'}].
     """
     max_columns = 3
 
@@ -67,7 +86,27 @@ def parse_transactions_from_file(file_path: str, transaction_cls: Transaction) -
                 data_filled_values.append(row)
 
         for date, size, carrier in data_filled_values:
-            transaction = transaction_cls(date=date, package_size=size, carrier=carrier)
+            transaction = {"date": date, "package_size": size, "carrier": carrier}
             transactions.append(transaction)
 
     return transactions
+
+
+def create_transaction_objects(transaction_data: List[dict], transaction_cls: Transaction) -> List[Transaction]:
+    """
+    Create Transaction objects using data parsed from text file.
+
+    :param transaction_data: list of dictionaries with transaction data.
+    :param transaction_cls: transaction class to create a Transaction object.
+    :return: a list of Transaction objects.
+    """
+    transaction_objects = []
+
+    for transaction in transaction_data:
+        date = transaction.get("date")
+        carrier = transaction.get("carrier")
+        size = transaction.get("package_size")
+        transaction_object = transaction_cls(date=date, package_size=size, carrier=carrier)
+        transaction_objects.append(transaction_object)
+
+    return transaction_objects

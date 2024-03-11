@@ -1,4 +1,4 @@
-from source.utils import parse_carriers_from_json, parse_transactions_from_file
+from source import utils
 from source.modules.transaction import Transaction
 from source.modules.carrier import Carrier
 from source.modules.discount_calculator import DiscountCalculator
@@ -6,23 +6,25 @@ from source.modules.user import User
 
 
 def main() -> None:
-    carriers = parse_carriers_from_json(file_path="./carriers.json", carrier_cls=Carrier)
-    parsed_transactions = parse_transactions_from_file(file_path="./input.txt", transaction_cls=Transaction)
+    carrier_data = utils.parse_carriers_from_json(file_path="./carriers.json")
+    transaction_data = utils.parse_transactions_from_file(file_path="./input.txt")
+
+    # create objects from parsed data
+    carriers = utils.create_carrier_objects(carrier_data=carrier_data, carrier_cls=Carrier)
+    transactions = utils.create_transaction_objects(transaction_data=transaction_data, transaction_cls=Transaction)
 
     user = User()
 
-    for txn in parsed_transactions:
-        txn.match_with_carrier(carriers)
-        user.add_transaction(txn)
+    for txn in transactions:
+        txn.match_with_carrier(carriers=carriers)
+        user.add_transaction(transaction=txn)
 
     dc = DiscountCalculator(carriers=carriers)
 
     for user_txn in user.transactions:
-        discount = dc.calculate(user_txn)
-        user_txn.apply_discount(discount)
-
-        # print(user_txn)
-    print(user.transactions[0])
+        discount_amount = dc.calculate(transaction=user_txn)
+        user_txn.apply_discount(amount=discount_amount)
+        print(user_txn)
 
 
 if __name__ == "__main__":

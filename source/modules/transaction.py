@@ -17,7 +17,6 @@ class Transaction:
 
         :param amount: the amount of a discount.
         """
-
         if not isinstance(self.price, (int, float)):
             return
 
@@ -33,7 +32,6 @@ class Transaction:
         :param carriers: a list of Carrier objects representing available carriers.
         :return: True if a matching carrier is found. False otherwise.
         """
-
         tx_package_size = self.package_size
         tx_carrier = self.carrier
 
@@ -61,6 +59,7 @@ class Transaction:
             self.price = price
             is_price_found = True
 
+        # all conditions must be met in order for the transaction not to be ignored
         if not all((is_carrier_found, is_price_found, is_size_found)):
             self.message = "Ignored"
             return False
@@ -81,6 +80,7 @@ class Transaction:
             if attribute in ("price", "discount"):
                 value = f"{value:.2f}"
 
+                # display dash instead of 0.00 when discount is not applied
                 if attribute == "discount" and float(value) == 0 and not self.message:
                     value = "-"
 
