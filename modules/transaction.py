@@ -12,13 +12,19 @@ class Transaction:
         self.message = None
 
     def apply_discount(self, amount: float) -> None:
-        if amount is not None and not self.message:
-            self.price = self.price - amount
+        """
+        Apply a discount to transaction if the message is not set to "Ignored" and price is not None.
+
+        :param amount: the amount of a discount.
+        """
+
+        if self.message != "Ignored" and self.price is not None:
+            self.price -= amount
             self.discount = amount
 
     def match_with_carrier(self, carriers: List[Carrier]) -> bool:
         """
-        Match the transaction with available carriers and set appropriate attributes. If carriers are not matched,
+        Match the transaction with available carrier and set appropriate attributes. If carrier is not matched,
         transaction's message is set to "Ignored".
 
         :param carriers: a list of Carrier objects representing available carriers.
@@ -66,11 +72,14 @@ class Transaction:
         attributes = []
         for attribute, value in self.__dict__.items():
 
-            if value is not None:
-                if attribute in ("price", "discount"):
-                    value = f"{value:.2f}"
-                    if float(value) == 0 and attribute == "discount" and not self.message:
-                        value = "-"
+            if value is None:
+                continue
 
-                attributes.append(str(value))
+            if attribute in ("price", "discount"):
+                value = f"{value:.2f}"
+
+                if attribute == "discount" and float(value) == 0 and not self.message:
+                    value = "-"
+
+            attributes.append(str(value))
         return " ".join(attributes)

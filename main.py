@@ -14,12 +14,12 @@ def main() -> None:
     dc = DiscountCalculator(carriers=carriers)
 
     for transaction in user1.transactions:
-        # print(type(transaction))
         transaction.match_with_carrier(carriers)
         discount_amount = dc.calculate(transaction)
         transaction.apply_discount(discount_amount)
-
         print(transaction)
+
+    # print(carriers)
 
 
 if __name__ == "__main__":
