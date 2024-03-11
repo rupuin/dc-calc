@@ -23,9 +23,8 @@ def parse_carriers_from_json(file_path: str) -> List[dict]:
             pricing = carrier.get("pricing")
 
             if pricing is not None:
-                # if price for size is not a number, set it to None
                 for size, price in pricing.items():
-
+                    # if price for size is not a number, set it to None
                     if isinstance(price, str) and not price.isdigit():
                         pricing[size] = None
                         continue
@@ -81,6 +80,7 @@ def parse_transactions_from_file(file_path: str) -> List[dict]:
             if not row:
                 continue
 
+            # add none to row if it's missing a value
             if len(row) < max_columns:
                 row += [None]
 
