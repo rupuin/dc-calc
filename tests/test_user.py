@@ -22,4 +22,5 @@ def user_obj():
 
 def test_parse_transactions_from_file(user_obj, input_file):
     user_obj.parse_transactions_from_file(input_file)
+
     assert len(user_obj.transactions) == 4
