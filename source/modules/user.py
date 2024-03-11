@@ -1,4 +1,4 @@
-from modules.transaction import Transaction
+from source.modules.transaction import Transaction
 
 
 class User:

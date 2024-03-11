@@ -1,8 +1,8 @@
-from utils import parse_carriers_from_json
+from source.utils import parse_carriers_from_json
 
-from modules.carrier import Carrier
-from modules.discount_calculator import DiscountCalculator
-from modules.user import User
+from source.modules.carrier import Carrier
+from source.modules.discount_calculator import DiscountCalculator
+from source.modules.user import User
 
 
 def main() -> None:

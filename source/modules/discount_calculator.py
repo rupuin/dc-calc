@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Union
-from modules.carrier import Carrier
-from modules.transaction import Transaction
+from source.modules.carrier import Carrier
+from source.modules.transaction import Transaction
 
 
 @dataclass

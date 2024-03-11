@@ -1,7 +1,7 @@
 import json
 from typing import List
 
-from modules.carrier import Carrier
+from source.modules.carrier import Carrier
 
 
 def parse_carriers_from_json(file_path: str, carrier_obj: Carrier) -> List[Carrier]:
