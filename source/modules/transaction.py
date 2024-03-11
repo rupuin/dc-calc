@@ -18,6 +18,9 @@ class Transaction:
         :param amount: the amount of a discount.
         """
 
+        if not isinstance(self.price, (int, float)):
+            return
+
         if self.message != "Ignored" and self.price is not None:
             self.price -= amount
             self.discount = amount
@@ -52,7 +55,7 @@ class Transaction:
 
             price = carrier.pricing.get(tx_package_size)
 
-            if not price:
+            if not isinstance(price, (float, int)):
                 continue
 
             self.price = price

@@ -3,8 +3,6 @@ from source.modules.transaction import Transaction
 
 class User:
     def __init__(self) -> None:
-        self.accumulated_discount = 0
-        self.large_lp_shipments_counter = 0
         self.transactions = []
 
     def parse_transactions_from_file(self, file_path: str) -> None:

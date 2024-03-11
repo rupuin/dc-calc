@@ -89,8 +89,13 @@ class DiscountCalculator:
             return 0
 
         current_cheapest = float("inf")
+
         for carrier in self.carriers:
             carrier_small = carrier.pricing.get("S")
+
+            if not isinstance(carrier_small, (float, int)):
+                return 0
+
             if carrier_small < current_cheapest:
                 current_cheapest = carrier_small
         discount = txn_price - current_cheapest

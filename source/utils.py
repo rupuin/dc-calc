@@ -23,5 +23,16 @@ def parse_carriers_from_json(file_path: str, carrier_obj: Carrier) -> List[Carri
             code = carrier.get("code")  # returns None if key is not in JSON
             pricing = carrier.get("pricing")
 
+            if pricing is not None:
+                # if price for size is not a number, set it to None
+                for size, price in pricing.items():
+
+                    if isinstance(price, str) and not price.isdigit():
+                        pricing[size] = None
+                        continue
+
+                    # attempt typecasting price to float
+                    pricing[size] = float(price)
+
             carriers.append(carrier_obj(code=code, pricing=pricing))
     return carriers
