@@ -67,7 +67,7 @@ class Transaction:
         return True
 
     def __repr__(self) -> str:
-        return (f"Tx(date={self.date}, package_size={self.package_size}, carrier={self.carrier}, price={self.price}, "
+        return (f"Txn(date={self.date}, package_size={self.package_size}, carrier={self.carrier}, price={self.price}, "
                 f"discount={self.discount}, message={self.message})")
 
     def __str__(self) -> str:
