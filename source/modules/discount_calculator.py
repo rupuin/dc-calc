@@ -47,7 +47,7 @@ class DiscountCalculator:
         txn_carrier = transaction.carrier.code
         txn_package_size = transaction.package_size
 
-        self.remaining_discount = self.get_remaining_discount(self.accumulated_discount)
+        self.remaining_discount = self.calculate_remaining_discount(self.accumulated_discount)
 
         # reset limits for different calendar month
         if self.current_month != txn_month:
@@ -112,7 +112,7 @@ class DiscountCalculator:
 
         return txn_price
 
-    def get_remaining_discount(self, accumulated_discount: float) -> float:
+    def calculate_remaining_discount(self, accumulated_discount: float) -> float:
         """
         Calculate remaining discount.
 
