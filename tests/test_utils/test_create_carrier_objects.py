@@ -2,6 +2,8 @@ import pytest
 from source.modules.carrier import Carrier
 from source.utils import create_carrier_objects
 
+# pylint: disable=W0621, W0212
+
 
 @pytest.fixture
 def carrier_cls():

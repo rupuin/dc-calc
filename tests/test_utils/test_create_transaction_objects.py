@@ -2,6 +2,8 @@ import pytest
 from source.modules.transaction import Transaction
 from source.utils import create_transaction_objects
 
+# pylint: disable=W0621, W0212
+
 
 @pytest.fixture
 def transaction_cls():

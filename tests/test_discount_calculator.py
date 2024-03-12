@@ -1,0 +1,107 @@
+import pytest
+from source.modules.carrier import Carrier
+from source.modules.transaction import Transaction
+from source.modules.discount_calculator import DiscountCalculator, MonthlyCarrierDiscount
+
+# pylint: disable=W0621, W0212
+
+
+@pytest.fixture
+def carriers():
+    return [
+        Carrier(code="LP", pricing={"S": 1.3, "M": 10, "L": 20}),
+        Carrier(code="GP", pricing={"S": 11.2, "M": None, "L": None}),
+        Carrier(code="MR", pricing={"S": 2, "M": 4, "L": 6})
+    ]
+
+
+@pytest.fixture
+def dc(carriers):
+    return DiscountCalculator(carriers)
+
+
+@pytest.fixture
+def txn_s(carriers):
+    txn = Transaction(date="2022-01-05", package_size="S", carrier="MR")
+    txn.match_with_carrier(carriers)
+    return txn
+
+
+@pytest.fixture
+def txn_l(carriers):
+    txn = Transaction(date="2022-02-05", package_size="L", carrier="LP")
+    txn.match_with_carrier(carriers)
+    return txn
+
+
+@pytest.fixture
+def txn_ignored(carriers):
+    txn = Transaction(date="2022-01-06", package_size="S", carrier="GP")
+    txn.match_with_carrier(carriers)
+    return txn
+
+
+def test_init(dc):
+    assert dc.MAX_MONTHLY_DISCOUNT == 10
+    assert len(dc.carriers) == 3
+    assert isinstance(dc.carriers, list)
+    assert isinstance(dc.carriers[0], Carrier)
+    assert isinstance(dc.lp_discount, MonthlyCarrierDiscount)
+    assert dc.discount_amount == 0
+    assert dc.accumulated_discount == 0
+    assert dc.current_month is None
+    assert dc.remaining_discount == dc.MAX_MONTHLY_DISCOUNT == 10
+    assert dc.lp_discount.carrier == "LP"
+    assert dc.lp_discount.counter == 0
+    assert dc.lp_discount.month_applied is None
+
+
+def test_is_small_shipment(dc):
+    assert dc.is_small_shipment("S")
+    assert not dc.is_small_shipment("YES")
+
+
+def test_is_large_shipment(dc):
+    assert dc.is_large_shipment("L")
+    assert not dc.is_large_shipment("YES")
+
+
+def test_set_current_month(dc):
+    assert dc.current_month is None
+    dc.set_current_month(5)
+    assert dc.current_month == 5
+
+
+def test_reset_monthly_limits(dc):
+    assert dc.accumulated_discount == 0
+    assert dc.remaining_discount == 10
+    dc.accumulated_discount = 4.6
+    dc.remaining_discount = 10 - 4.6
+    assert dc.accumulated_discount == 4.6
+    assert dc.remaining_discount == 10 - 4.6
+    dc.reset_monthly_limits()
+    assert dc.accumulated_discount == 0
+    assert dc.remaining_discount == 10
+
+
+def test_calculate_remaining_discount(dc):
+    assert dc.calculate_remaining_discount(4) == 6
+    assert dc.calculate_remaining_discount(0) == dc.MAX_MONTHLY_DISCOUNT
+
+    with pytest.raises(ValueError):
+        assert dc.calculate_remaining_discount(-2) == 0
+
+
+def test_is_third_large_free_applicable(dc):
+    assert dc.lp_discount.counter == 0
+    assert dc.lp_discount.month_applied is None
+    assert dc.current_month is None
+    assert not dc._is_third_large_free_applicable(dc.lp_discount)
+    dc.lp_discount.counter = 3
+    dc.lp_discount.month_applied = 1
+    assert dc.lp_discount.counter == 3
+    assert dc.lp_discount.month_applied is None
+
+    assert dc._is_third_large_free_applicable(dc.lp_discount)
+    assert not dc._is_third_large_free_applicable(dc.lp_discount)
+    dc.lp_discount.counter = 3

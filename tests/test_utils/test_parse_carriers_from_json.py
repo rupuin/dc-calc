@@ -2,6 +2,8 @@ import json
 import pytest
 from source.utils import parse_carriers_from_json
 
+# pylint: disable=W0621, W0212
+
 
 @pytest.fixture
 def json_file(tmp_path):

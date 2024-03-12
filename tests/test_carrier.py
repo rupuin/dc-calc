@@ -1,5 +1,7 @@
 from source.modules.carrier import Carrier
 
+# pylint: disable=W0621, W0212
+
 
 def test_init_default():
     carrier = Carrier()

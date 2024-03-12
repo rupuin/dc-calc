@@ -2,6 +2,8 @@ import pytest
 from source.modules.transaction import Transaction
 from source.modules.carrier import Carrier
 
+# pylint: disable=W0621, W0212
+
 
 @pytest.fixture
 def txn():
@@ -15,9 +17,10 @@ def txn_ignored():
 
 @pytest.fixture
 def carriers():
-    return [Carrier(code="LP", pricing={"S": 1.3, "M": 10, "L": 20}),
-            Carrier(code="GP", pricing={"S": 11.2, "M": None, "L": None}),
-            Carrier(code="SN")]
+    return [
+        Carrier(code="LP", pricing={"S": 1.3, "M": 10, "L": 20}),
+        Carrier(code="GP", pricing={"S": 11.2, "M": None, "L": None}),
+    ]
 
 
 def test_init_default(txn):

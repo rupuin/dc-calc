@@ -2,6 +2,8 @@ from source.modules.user import User
 from source.modules.carrier import Carrier
 from source.modules.transaction import Transaction
 
+# pylint: disable=W0621, W0212
+
 
 def test_init():
     user = User()
