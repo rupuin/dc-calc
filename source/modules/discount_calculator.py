@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Union
 from source.modules.carrier import Carrier
 from source.modules.transaction import Transaction
 
@@ -26,7 +25,7 @@ class DiscountCalculator:
         # third large monthly free discount for specific carrier
         self.lp_discount = MonthlyCarrierDiscount(carrier="LP")
 
-    def calculate(self, transaction: Transaction) -> Union[float, None]:
+    def calculate(self, transaction: Transaction) -> float:
         """
         Calculates applicable discount for a transaction. If monthly or custom discount limits are exceeded, the
         discount is not applied. When calculated discount is greater than remaining discount, partial discount is
