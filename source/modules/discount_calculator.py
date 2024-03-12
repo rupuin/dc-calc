@@ -116,11 +116,12 @@ class DiscountCalculator:
         """
         Calculate remaining discount.
 
-        :param accumulated_discount: amount of discount accumulated.
-        :return: remaining discount if the discount balance is not exceeded or amount is > 0. Otherwise 0.
+        :param accumulated_discount: amount of discount accumulated. Has to be > 0.
+        :return: remaining discount if the discount balance is not exceeded. Otherwise 0. If accumulated discount is < 0
+                 return maximum monthly amount.
         """
-        if accumulated_discount <= 0:
-            return 0
+        if accumulated_discount < 0:
+            raise ValueError(f"Accumulated discount cannot be a negative number ({accumulated_discount} < 0)")
 
         remaining_discount = self.MAX_MONTHLY_DISCOUNT - accumulated_discount
 
