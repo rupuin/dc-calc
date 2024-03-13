@@ -78,26 +78,29 @@ class DiscountCalculator:
 
     def apply_lowest_small_shipment(self, txn_price: float) -> float:
         """
-        Find the lowest price for a small package (S) shipment among all available carriers and apply the discount if
-        the price for the current transaction is higher than the lowest available.
+        Finds the lowest price for a small package (S) shipment among all available carriers. Applies the discount equal
+        to the difference between current transaction price and lowest shipping price.
 
         :param txn_price: price of the current transaction.
-        :return: total amount of a discount.
+        :return: total amount of a discount if transaction price is a number greater than 0 and small package pricing is
+                 available. Otherwise 0.
         """
-        if not isinstance(txn_price, (float, int)):
+        if not isinstance(txn_price, (float, int)) or txn_price <= 0:
             return 0
 
         current_cheapest = float("inf")
 
         for carrier in self.carriers:
-            carrier_small = carrier.pricing.get("S")
+            carrier_small_price = carrier.pricing.get("S")
 
-            if not isinstance(carrier_small, (float, int)):
+            if not isinstance(carrier_small_price, (float, int)):
                 return 0
 
-            if carrier_small < current_cheapest:
-                current_cheapest = carrier_small
+            if carrier_small_price < current_cheapest:
+                current_cheapest = carrier_small_price
+
         discount = txn_price - current_cheapest
+
         return discount
 
     def apply_free_shipment(self, txn_price: float) -> float:
@@ -107,7 +110,7 @@ class DiscountCalculator:
         :param txn_price: price of the transaction.
         :return: discount equal to transaction price.
         """
-        if not isinstance(txn_price, (float, int)):
+        if not isinstance(txn_price, (float, int)) or txn_price <= 0:
             return 0
 
         return txn_price
