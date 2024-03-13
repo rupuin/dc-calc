@@ -1,3 +1,4 @@
+from typing import List
 import pytest
 from source.modules.carrier import Carrier
 from source.modules.transaction import Transaction
@@ -16,32 +17,32 @@ def carriers():
 
 
 @pytest.fixture
-def dc(carriers):
+def dc(carriers: List[Carrier]):
     return DiscountCalculator(carriers)
 
 
 @pytest.fixture
-def txn_s(carriers):
+def txn_s(carriers: List[Carrier]):
     txn = Transaction(date="2022-01-05", package_size="S", carrier="MR")
     txn.match_with_carrier(carriers)
     return txn
 
 
 @pytest.fixture
-def txn_l(carriers):
+def txn_l(carriers: List[Carrier]):
     txn = Transaction(date="2022-02-05", package_size="L", carrier="LP")
     txn.match_with_carrier(carriers)
     return txn
 
 
 @pytest.fixture
-def txn_ignored(carriers):
+def txn_ignored(carriers: List[Carrier]):
     txn = Transaction(date="2022-01-06", package_size="S", carrier="GP")
     txn.match_with_carrier(carriers)
     return txn
 
 
-def test_init(dc):
+def test_init(dc: DiscountCalculator):
     assert dc.MAX_MONTHLY_DISCOUNT == 10
     assert len(dc.carriers) == 3
     assert isinstance(dc.carriers, list)
@@ -56,23 +57,23 @@ def test_init(dc):
     assert dc.lp_discount.month_applied is None
 
 
-def test_is_small_shipment(dc):
+def test_is_small_shipment(dc: DiscountCalculator):
     assert dc.is_small_shipment("S")
     assert not dc.is_small_shipment("YES")
 
 
-def test_is_large_shipment(dc):
+def test_is_large_shipment(dc: DiscountCalculator):
     assert dc.is_large_shipment("L")
     assert not dc.is_large_shipment("YES")
 
 
-def test_set_current_month(dc):
+def test_set_current_month(dc: DiscountCalculator):
     assert dc.current_month is None
     dc.set_current_month(5)
     assert dc.current_month == 5
 
 
-def test_reset_monthly_limits(dc):
+def test_reset_monthly_limits(dc: DiscountCalculator):
     assert dc.accumulated_discount == 0
     assert dc.remaining_discount == 10
     dc.accumulated_discount = 4.6
@@ -84,7 +85,7 @@ def test_reset_monthly_limits(dc):
     assert dc.remaining_discount == 10
 
 
-def test_calculate_remaining_discount(dc):
+def test_calculate_remaining_discount(dc: DiscountCalculator):
     assert dc.calculate_remaining_discount(4) == 6
     assert dc.calculate_remaining_discount(0) == dc.MAX_MONTHLY_DISCOUNT
 
@@ -92,16 +93,51 @@ def test_calculate_remaining_discount(dc):
         assert dc.calculate_remaining_discount(-2) == 0
 
 
-def test_is_third_large_free_applicable(dc):
+def test_is_third_large_free_applicable(dc: DiscountCalculator):
+    result = dc._is_third_large_free_applicable(dc.lp_discount)
     assert dc.lp_discount.counter == 0
     assert dc.lp_discount.month_applied is None
     assert dc.current_month is None
-    assert not dc._is_third_large_free_applicable(dc.lp_discount)
-    dc.lp_discount.counter = 3
-    dc.lp_discount.month_applied = 1
-    assert dc.lp_discount.counter == 3
-    assert dc.lp_discount.month_applied is None
+    assert not result
 
-    assert dc._is_third_large_free_applicable(dc.lp_discount)
-    assert not dc._is_third_large_free_applicable(dc.lp_discount)
+    dc.lp_discount.month_applied = 1
     dc.lp_discount.counter = 3
+    assert dc.lp_discount.counter == 3
+    assert dc.lp_discount.month_applied == 1
+    dc.current_month = 1
+    assert not result
+
+    dc.current_month = 2
+    dc.lp_discount.counter = 4
+
+    result = dc._is_third_large_free_applicable(dc.lp_discount)
+    assert not result
+
+    dc.lp_discount.counter = 30
+    result = dc._is_third_large_free_applicable(dc.lp_discount)
+    assert dc.lp_discount.counter % 3 == 0
+    assert dc.current_month != dc.lp_discount.month_applied
+    assert result
+
+
+def test_reset_monthly_carrier_discount(dc: DiscountCalculator):
+    dc.current_month = 1
+    dc.lp_discount.month_applied = 1
+    dc.lp_discount.counter = 3
+    dc._reset_monthly_carrier_discount(dc.lp_discount)
+    assert dc.lp_discount.month_applied is None
+    assert dc.lp_discount.counter == 0
+
+
+def test_apply_free_shipment(dc: DiscountCalculator):
+    assert dc.apply_free_shipment(20.2) == 20.2
+    assert dc.apply_free_shipment(-1) == 0
+    assert dc.apply_free_shipment("10") == 0
+
+
+def test_apply_lowest_small_shipment(dc: DiscountCalculator):
+    assert dc.apply_lowest_small_shipment(10) == 8.7
+    assert dc.apply_lowest_small_shipment(-1) == 0
+    assert dc.apply_lowest_small_shipment("hundred") == 0
+
+# TODO: calculate
