@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List
 import pytest
 from source.modules.carrier import Carrier
@@ -10,7 +11,7 @@ from source.modules.discount_calculator import DiscountCalculator, MonthlyCarrie
 @pytest.fixture
 def carriers():
     return [
-        Carrier(code="LP", pricing={"S": 1.3, "M": 10, "L": 20}),
+        Carrier(code="LP", pricing={"S": 1.3, "M": 10, "L": 9}),
         Carrier(code="GP", pricing={"S": 11.2, "M": None, "L": None}),
         Carrier(code="MR", pricing={"S": 2, "M": 4, "L": 6})
     ]
@@ -141,3 +142,20 @@ def test_apply_lowest_small_shipment(dc: DiscountCalculator):
     assert dc.apply_lowest_small_shipment("hundred") == 0
 
 # TODO: calculate
+
+
+def test_calculate_txn_s(dc: DiscountCalculator, txn_s: Transaction):
+    result = dc.calculate(txn_s)
+    assert isinstance(result, float)
+    assert result == 0.7
+
+
+def test_calculate_txn_l(dc: DiscountCalculator, txn_l: Transaction):
+    assert dc.calculate(txn_l) == 0
+    assert dc.lp_discount.counter == 1
+    dc.lp_discount.counter += 1
+    assert dc.lp_discount.counter == 2
+    assert txn_l.carrier.code == dc.lp_discount.carrier
+    assert dc.current_month == datetime.strptime(txn_l.date, "%Y-%m-%d").month
+    assert dc.lp_discount.month_applied != dc.current_month
+    assert dc.calculate(txn_l) == txn_l.price
