@@ -47,8 +47,6 @@ class DiscountCalculator:
         txn_carrier = transaction.carrier.code
         txn_package_size = transaction.package_size
 
-        self.remaining_discount = self.calculate_remaining_discount(self.accumulated_discount)
-
         # reset limits for different calendar month
         if self.current_month != txn_month:
             self.reset_monthly_limits()
@@ -73,6 +71,8 @@ class DiscountCalculator:
         # rule 3: return maximum possible discount without exceeding 10 monthly
         if self.discount_amount > self.remaining_discount:
             self.discount_amount = self.remaining_discount
+
+        self.remaining_discount = self.calculate_remaining_discount(self.accumulated_discount)
 
         return float(self.discount_amount)
 
@@ -135,7 +135,7 @@ class DiscountCalculator:
         if remaining_discount <= 0:
             return 0
 
-        return remaining_discount
+        return round(remaining_discount, 2)
 
     def is_large_shipment(self, package_size: str) -> bool:
         return package_size == "L"
