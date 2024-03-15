@@ -1,11 +1,9 @@
 import json
-from typing import List
-
 from source.modules.carrier import Carrier
 from source.modules.transaction import Transaction
 
 
-def parse_carriers_from_json(file_path: str) -> List[dict]:
+def parse_carriers_from_json(file_path: str) -> list[dict]:
     """
     Parse carriers from a JSON file. If code or pricing are not available, set it to None. Attempt to convert the price
     to a float if it's a numeric string.
@@ -40,7 +38,7 @@ def parse_carriers_from_json(file_path: str) -> List[dict]:
     return carriers
 
 
-def create_carrier_objects(carrier_data: List[dict], carrier_cls: Carrier) -> List[Carrier]:
+def create_carrier_objects(carrier_data: list[dict], carrier_cls: Carrier) -> list[Carrier]:
     """
     Create carrier objects using data parsed from JSON.
 
@@ -59,7 +57,7 @@ def create_carrier_objects(carrier_data: List[dict], carrier_cls: Carrier) -> Li
     return carrier_objects
 
 
-def parse_transactions_from_file(file_path: str) -> List[dict]:
+def parse_transactions_from_file(file_path: str) -> list[dict]:
     """
     Parse transaction data from a .txt file. Each transaction must contain max three elements (date, size, carrier)
     separated by whitespace. If any element is missing, None will be appended.
@@ -95,7 +93,7 @@ def parse_transactions_from_file(file_path: str) -> List[dict]:
     return transactions
 
 
-def create_transaction_objects(transaction_data: List[dict], transaction_cls: Transaction) -> List[Transaction]:
+def create_transaction_objects(transaction_data: list[dict], transaction_cls: Transaction) -> list[Transaction]:
     """
     Create Transaction objects using data parsed from text file.
 

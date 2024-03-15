@@ -1,9 +1,8 @@
-from typing import List, Union
 from source.modules.carrier import Carrier
 
 
 class Transaction:
-    def __init__(self, date: str, package_size: str, carrier: Union[Carrier, str]) -> None:
+    def __init__(self, date: str, package_size: str, carrier: list[Carrier | str]) -> None:
         self.date = date
         self.package_size = package_size
         self.carrier = carrier
@@ -24,7 +23,7 @@ class Transaction:
             self.price -= amount
             self.discount = amount
 
-    def match_with_carrier(self, carriers: List[Carrier]) -> bool:
+    def match_with_carrier(self, carriers: list[Carrier]) -> bool:
         """
         Match the transaction with available carrier and set appropriate attributes. If carrier is not matched,
         transaction's message is set to "Ignored".
