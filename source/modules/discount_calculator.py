@@ -66,7 +66,7 @@ class DiscountCalculator:
 
             if self._is_third_large_free_applicable(self.lp_discount):
                 self.discount_amount = self.apply_free_shipment(txn_price)
-                self.lp_discount.month_applied = txn_package_size
+                self.lp_discount.month_applied = txn_month
 
         self.accumulated_discount += self.discount_amount
 
@@ -91,10 +91,14 @@ class DiscountCalculator:
         current_cheapest = float("inf")
 
         for carrier in self.carriers:
+
+            if not isinstance(carrier.pricing, dict):
+                continue
+
             carrier_small_price = carrier.pricing.get("S")
 
             if not isinstance(carrier_small_price, (float, int)):
-                return 0
+                continue
 
             if carrier_small_price < current_cheapest:
                 current_cheapest = carrier_small_price
