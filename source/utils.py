@@ -22,15 +22,17 @@ def parse_carriers_from_json(file_path: str) -> List[dict]:
             code = carrier.get("code")  # returns None if key is not in JSON
             pricing = carrier.get("pricing")
 
-            if pricing is not None:
-                for size, price in pricing.items():
-                    # if price for size is not a number, set it to None
-                    if isinstance(price, str) and not price.isdigit():
-                        pricing[size] = None
-                        continue
+            if not isinstance(pricing, dict):
+                continue
 
-                    # attempt typecasting price to float
-                    pricing[size] = float(price)
+            for size, price in pricing.items():
+                # if price for size is not a number, set it to None
+                if isinstance(price, str) and not price.isdigit():
+                    pricing[size] = None
+                    continue
+
+                # attempt typecasting price to float
+                pricing[size] = float(price)
 
             carrier = {"code": code, "pricing": pricing}
             carriers.append(carrier)
