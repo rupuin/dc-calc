@@ -7,7 +7,7 @@ from .modules.user import User
 
 def main() -> None:
     carrier_data = utils.parse_carriers_from_json(file_path="./carriers.json")
-    transaction_data = utils.parse_transactions_from_file(file_path="./input2.txt")
+    transaction_data = utils.parse_transactions_from_file(file_path="./input.txt")
 
     # create objects from parsed data
     carriers = utils.create_carrier_objects(carrier_data=carrier_data, carrier_cls=Carrier)
