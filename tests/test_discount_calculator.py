@@ -12,7 +12,7 @@ from source.modules.discount_calculator import DiscountCalculator, MonthlyCarrie
 def carriers():
     return [
         Carrier(code="LP", pricing={"S": 1.3, "M": 10, "L": 9}),
-        Carrier(code="GP", pricing={"S": 11.2, "M": None, "L": None}),
+        Carrier(code="GP", pricing=None),
         Carrier(code="MR", pricing={"S": 2, "M": 4, "L": 6})
     ]
 
@@ -141,8 +141,6 @@ def test_apply_lowest_small_shipment(dc: DiscountCalculator):
     assert dc.apply_lowest_small_shipment(-1) == 0
     assert dc.apply_lowest_small_shipment("hundred") == 0
 
-# TODO: calculate
-
 
 def test_calculate_txn_s(dc: DiscountCalculator, txn_s: Transaction):
     result = dc.calculate(txn_s)
@@ -159,3 +157,9 @@ def test_calculate_txn_l(dc: DiscountCalculator, txn_l: Transaction):
     assert dc.current_month == datetime.strptime(txn_l.date, "%Y-%m-%d").month
     assert dc.lp_discount.month_applied != dc.current_month
     assert dc.calculate(txn_l) == txn_l.price
+
+
+def test_calculate_txn_ignored(dc: DiscountCalculator, txn_ignored: Transaction):
+    assert txn_ignored.message == "Ignored"
+    assert txn_ignored.carrier.pricing is None
+    assert dc.calculate(txn_ignored) == 0
