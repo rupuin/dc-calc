@@ -32,26 +32,29 @@ class Transaction:
         :param carriers: a list of Carrier objects representing available carriers.
         :return: True if a matching carrier is found. False otherwise.
         """
-        tx_package_size = self.package_size
-        tx_carrier = self.carrier
+        txn_package_size = self.package_size
+        txn_carrier = self.carrier
 
         is_carrier_found = False
         is_price_found = False
         is_size_found = False
 
         for carrier in carriers:
-            if not tx_carrier == carrier.code:
+            if not txn_carrier == carrier.code:
                 continue
 
             self.carrier = carrier
             is_carrier_found = True
 
-            if tx_package_size not in carrier.pricing.keys():
+            if not isinstance(carrier.pricing, dict):
+                continue
+
+            if txn_package_size not in carrier.pricing.keys():
                 continue
 
             is_size_found = True
 
-            price = carrier.pricing.get(tx_package_size)
+            price = carrier.pricing.get(txn_package_size)
 
             if not isinstance(price, (float, int)):
                 continue
