@@ -1,29 +1,20 @@
-from dataclasses import dataclass
 from datetime import datetime
 from source.modules.carrier import Carrier
 from source.modules.transaction import Transaction
-
-
-@dataclass
-class MonthlyCarrierDiscount:
-    carrier: str
-    counter: int = 0
-    month_applied: int = None
+from source.modules.discounts import Discount, MonthlyCarrier, LowestShipment
 
 
 class DiscountCalculator:
 
     MAX_MONTHLY_DISCOUNT = 10
 
-    def __init__(self, carriers: Carrier) -> None:
+    def __init__(self, carriers: Carrier, discounts: list[Discount]) -> None:
         self.carriers = carriers
+        self.discounts = discounts
         self.discount_amount = 0
         self.accumulated_discount = 0
         self.remaining_discount = self.MAX_MONTHLY_DISCOUNT
         self.current_month = None
-
-        # third large monthly free discount for specific carrier
-        self.lp_discount = MonthlyCarrierDiscount(carrier="LP")
 
     def calculate(self, transaction: Transaction) -> float:
         """
@@ -49,22 +40,26 @@ class DiscountCalculator:
 
         # reset limits for different calendar month
         if self.current_month != txn_month:
-            self.reset_monthly_limits()
-            self._reset_monthly_carrier_discount(self.lp_discount)
+            self.reset_monthly_limits(discounts=self.discounts)
             self.set_current_month(txn_month)
 
-        # rule 1: match lowest S price
-        if self.is_small_shipment(txn_package_size):
-            self.discount_amount = self.apply_lowest_small_shipment(txn_price)
+        # this loop could become a bit cumbersome to read if the list of discounts becomes too long. however, I decided
+        # to keep it as it is, because I believe that in real world scenarios discounts are more likely to replace one
+        # another rather than keep stacking up
+        for discount in self.discounts:
+            # rule 1: lowest small shipment
+            if isinstance(discount, LowestShipment):
+                if not discount.is_valid(package_size=txn_package_size):
+                    continue
 
-        # rule 2: third LP shipment for free once a month
-        if self.is_large_shipment(txn_package_size) and self.lp_discount.carrier == txn_carrier:
+                self.discount_amount = self.apply_lowest_shipment(txn_price=txn_price, package_size=txn_package_size)
 
-            self.lp_discount.counter += 1
+            # rule 2: third free large LP monthly
+            if isinstance(discount, MonthlyCarrier):
+                if not discount.is_valid(carrier=txn_carrier, package_size=txn_package_size, month=txn_month):
+                    continue
 
-            if self._is_third_large_free_applicable(self.lp_discount):
-                self.discount_amount = self.apply_free_shipment(txn_price)
-                self.lp_discount.month_applied = txn_month
+                self.discount_amount = self.apply_free_shipment(txn_price=txn_price)
 
         self.accumulated_discount += self.discount_amount
 
@@ -76,13 +71,14 @@ class DiscountCalculator:
 
         return float(self.discount_amount)
 
-    def apply_lowest_small_shipment(self, txn_price: float) -> float:
+    def apply_lowest_shipment(self, txn_price: float, package_size: str) -> float:
         """
-        Finds the lowest price for a small package (S) shipment among all available carriers. Applies the discount equal
-        to the difference between current transaction price and lowest shipping price.
+        Finds the lowest price for shipment of specific package size among available carriers. Applies the discount
+        equal to the difference between current transaction price and lowest shipping price.
 
         :param txn_price: price of the current transaction.
-        :return: total amount of a discount if transaction price is a number greater than 0 and small package pricing is
+        :param package_size: the size of the package for which to find cheapest shipment.
+        :return: total amount of a discount if transaction price is a number greater than 0 and package pricing is
                  available. Otherwise 0.
         """
         if not isinstance(txn_price, (float, int)) or txn_price <= 0:
@@ -91,11 +87,10 @@ class DiscountCalculator:
         current_cheapest = float("inf")
 
         for carrier in self.carriers:
-
             if not isinstance(carrier.pricing, dict):
                 continue
 
-            carrier_small_price = carrier.pricing.get("S")
+            carrier_small_price = carrier.pricing.get(package_size)
 
             if not isinstance(carrier_small_price, (float, int)):
                 continue
@@ -103,9 +98,7 @@ class DiscountCalculator:
             if carrier_small_price < current_cheapest:
                 current_cheapest = carrier_small_price
 
-        discount = txn_price - current_cheapest
-
-        return discount
+        return round(txn_price - current_cheapest, 2)
 
     def apply_free_shipment(self, txn_price: float) -> float:
         """
@@ -137,22 +130,14 @@ class DiscountCalculator:
 
         return round(remaining_discount, 2)
 
-    def is_large_shipment(self, package_size: str) -> bool:
-        return package_size == "L"
-
-    def is_small_shipment(self, package_size: str) -> bool:
-        return package_size == "S"
-
-    def reset_monthly_limits(self) -> None:
+    def reset_monthly_limits(self, discounts: list[Discount]) -> None:
         self.accumulated_discount = 0
         self.remaining_discount = self.MAX_MONTHLY_DISCOUNT
 
+        for discount in discounts:
+            if isinstance(discount, MonthlyCarrier):
+                discount.counter = 0
+                discount.month_applied = None
+
     def set_current_month(self, month: int) -> None:
         self.current_month = month
-
-    def _is_third_large_free_applicable(self, discount_obj: MonthlyCarrierDiscount) -> bool:
-        return discount_obj.counter % 3 == 0 and self.current_month != discount_obj.month_applied
-
-    def _reset_monthly_carrier_discount(self, discount_obj: MonthlyCarrierDiscount) -> None:
-        discount_obj.counter = 0
-        discount_obj.month_applied = None
