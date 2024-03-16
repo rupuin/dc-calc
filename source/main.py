@@ -25,7 +25,7 @@ def main() -> None:
     carriers = utils.create_carrier_objects(carrier_data=carrier_data, carrier_cls=Carrier)
     transactions = utils.create_transaction_objects(transaction_data=transaction_data, transaction_cls=Transaction)
 
-    # create discount objects. each discount as a separate object allows a more flexible discount managing
+    # create discount objects. each discount as a separate object allows for a more flexible discount managing
     lp_discount = MonthlyCarrier(carrier="LP", package_size="L", frequency=3)
     small_shipment_discount = LowestShipment(package_size="S")
 
@@ -33,8 +33,8 @@ def main() -> None:
     discounts.append(lp_discount)
     discounts.append(small_shipment_discount)
 
-    # initialize user class to hold transactions. though not strictily needed, it allows an easier way to store
-    # transaction data where each user can have their list of transactions.
+    # initialize user class to hold transactions. though not strictly needed, it allows assigning transactions to
+    # specific users. again, seemed like a solution that is closer to the real world scenario
     user = User()
 
     for txn in transactions:
