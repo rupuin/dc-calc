@@ -15,16 +15,17 @@ def main() -> None:
 
     args = arg_parser.parse_args()
 
-    # parse carrier and transaction data from files
+    # parse carrier and transaction data from files.
+    # though only parsing from txt was required, I made a parser for carriers in order to simulate a more real world
+    # scenario where carrier data is not hardcoded in the app.
     carrier_data = utils.parse_carriers_from_json(file_path=args.carriers)
     transaction_data = utils.parse_transactions_from_file(file_path=args.filename)
 
-    # create objects from parsed data. I decided not to stick with dictionaries believing that having custom objects is
-    # a more scalable solution.
+    # create objects from parsed data.
     carriers = utils.create_carrier_objects(carrier_data=carrier_data, carrier_cls=Carrier)
     transactions = utils.create_transaction_objects(transaction_data=transaction_data, transaction_cls=Transaction)
 
-    # create discount objects
+    # create discount objects. each discount as a separate object allows a more flexible discount managing
     lp_discount = MonthlyCarrier(carrier="LP", package_size="L", frequency=3)
     small_shipment_discount = LowestShipment(package_size="S")
 
@@ -32,9 +33,12 @@ def main() -> None:
     discounts.append(lp_discount)
     discounts.append(small_shipment_discount)
 
+    # initialize user class to hold transactions. though not strictily needed, it allows an easier way to store
+    # transaction data where each user can have their list of transactions.
     user = User()
 
     for txn in transactions:
+        # match transactions that were parsed from txt file with carrier objects to get the pricing
         txn.match_with_carrier(carriers=carriers)
         user.add_transaction(transaction=txn)
 
@@ -44,7 +48,6 @@ def main() -> None:
         discount_amount = dc.calculate(transaction=user_txn)
         user_txn.apply_discount(amount=discount_amount)
         print(user_txn)
-        # print(user_txn, "ACCU", dc.accumulated_discount, "REMAIN", dc.remaining_discount)
 
 
 if __name__ == "__main__":

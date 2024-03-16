@@ -1,8 +1,13 @@
-from typing import Dict
-
-
 class Carrier:
-    def __init__(self, code: str = None, pricing: Dict[str, float] = None) -> None:
+    """
+    Represents a Carrier object.
+
+    Attributes:
+        code (str): abbreviation of carrier's name.
+        pricing (dict[str, float]): mapping of package size and corresponding price.
+    """
+
+    def __init__(self, code: str = None, pricing: dict[str, float] = None) -> None:
         self.code = code
         self.pricing = pricing
 

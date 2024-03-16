@@ -2,7 +2,24 @@ from source.modules.carrier import Carrier
 
 
 class Transaction:
+    """
+    Represents a Transaction object.
+
+    Attributes:
+        date (str): date of the transaction.
+        package_size (str): package size of the transacation.
+        carrier (list): a list of strings with carrier codes. After calling match_witch_transaction(carriers) string
+                        objects are replaced by Carrier objects where possible.
+        price (float, optional): the price if transaction if available, otherwise None.
+        discount (float, optional): amount of discount applied after calling apply_discount(amount) method, otherwise 0.
+        message (str, optional): indicator of transaction's validity. If carrier or pricing is not available message is
+                                 set to "Ignored". None othewrise.
+    """
+
     def __init__(self, date: str, package_size: str, carrier: list[Carrier | str]) -> None:
+        """
+        Initializes a Transaction object with date, package size and carrier.
+        """
         self.date = date
         self.package_size = package_size
         self.carrier = carrier
@@ -12,7 +29,7 @@ class Transaction:
 
     def apply_discount(self, amount: float) -> None:
         """
-        Apply a discount to transaction if the message is not set to "Ignored" and price is not None.
+        Applies a discount to the transaction if the message is not set to "Ignored" and price is not None.
 
         :param amount: the amount of a discount.
         """
@@ -73,6 +90,11 @@ class Transaction:
                 f"discount={self.discount}, message={self.message})")
 
     def __str__(self) -> str:
+        """
+        String representation of a Transaction object in the following format: date package_size carrier price discount.
+        If discount is not applied (i. e. is set to 0), dash symbol is displayed. For invalid transactions message
+        "Ignored" is appended.
+        """
         attributes = []
         for attribute, value in self.__dict__.items():
 

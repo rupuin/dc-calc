@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-# dataclasses to represent
 
 
 @dataclass

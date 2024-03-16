@@ -5,10 +5,27 @@ from source.modules.discounts import Discount, MonthlyCarrier, LowestShipment
 
 
 class DiscountCalculator:
+    """
+    Represents a discount calculator for a set of carriers.
+
+    Attributes:
+        carriers (list[Carrier]): Carrier objects that provide different pricings for different package sizes.
+        discounts (list[Discount]): a list of Discount objects containing the discounts.
+        discount_amount (float): the total discount amount applied.
+        accumulated_discount (float): the total accumulated discount for the current month.
+        remaining_discount (float): remaining discount amount for the current month.
+        current_month (str):  current month for which discounts are calculated.
+    """
 
     MAX_MONTHLY_DISCOUNT = 10
 
-    def __init__(self, carriers: Carrier, discounts: list[Discount]) -> None:
+    def __init__(self, carriers: list[Carrier], discounts: list[Discount]) -> None:
+        """
+        Initializes a DiscountCalculator object.
+
+        :param carriers: a list of Carrier objects representing pricings for different package sizes.
+        :param discounts: a list of Discount objects containing available discounts.
+        """
         self.carriers = carriers
         self.discounts = discounts
         self.discount_amount = 0
@@ -43,9 +60,9 @@ class DiscountCalculator:
             self.reset_monthly_limits(discounts=self.discounts)
             self.set_current_month(txn_month)
 
-        # this loop could become a bit cumbersome to read if the list of discounts becomes too long. however, I decided
-        # to keep it as it is, because I believe that in real world scenarios discounts are more likely to replace one
-        # another rather than keep stacking up
+        # this loop might not be the most elegant solution if the list of discounts becomes too long. however, I left it
+        # as it is, because I believe that in real world scenarios discounts are more likely to replace one another
+        # rather than keep stacking up
         for discount in self.discounts:
             # rule 1: lowest small shipment
             if isinstance(discount, LowestShipment):
