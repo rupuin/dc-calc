@@ -9,7 +9,7 @@ from source.main import main
 # pytest needs to be installed to run the tests:
 # pip install -r requirements.txt   installs pytest and pytest-cov
 # pytest                            runs the tests
-# pytest --cov                      displays the percentage of tests coverage
+# pytest --cov                      displays the percentage of test coverage
 
 if __name__ == "__main__":
     main()
