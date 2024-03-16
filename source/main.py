@@ -6,10 +6,10 @@ from .modules.discount_calculator import DiscountCalculator
 from .modules.user import User
 from .modules.discounts import MonthlyCarrier, LowestShipment
 
-# a note on the workfow of the app:
+# a note on the workflow of the app:
 # 1. parse transaction and carrier data
-# 2. create Carrier and Transaction objects
-# 3. create Discount objects and store them in a list
+# 2. initialize Carrier and Transaction objects with parsed data
+# 3. initialize Discount objects and store them in a list
 # 4. match Transaction attribute 'carrier' with Carrier object
 # 5. create User object and assign matched Transactions
 # 6. initialize DiscountCalculator object
